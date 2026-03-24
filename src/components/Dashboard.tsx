@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Task, Domain } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import {
@@ -26,26 +26,31 @@ export function Dashboard() {
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
-  const recomendadasTasks = getTasksByStatus('recomendadas');
   const completedTasks = getTasksByStatus('concluida');
 
-  const allActiveTasks = tasks.filter(
-    (t) => t.status !== 'inbox' && t.status !== 'concluida' && t.status !== 'adiada'
-  );
+  const allActiveTasks = useMemo(() => {
+    return tasks.filter(
+      (t) => t.status !== 'inbox' && t.status !== 'concluida' && t.status !== 'adiada'
+    );
+  }, [tasks]);
 
-  const domainTasks: Record<Domain, Task[]> = {
-    'Urgente/Agora': [],
-    'DJ & Carreira': [],
-    'Grana': [],
-    'Vida': [],
-    'Incubadora': [],
-  };
+  const domainTasks = useMemo(() => {
+    const tasksByDomain: Record<Domain, Task[]> = {
+      'Urgente/Agora': [],
+      'DJ & Carreira': [],
+      'Grana': [],
+      'Vida': [],
+      'Incubadora': [],
+    };
 
-  allActiveTasks.forEach((task) => {
-    if (task.status !== 'agora' && task.status !== 'em_andamento') {
-      domainTasks[task.domain].push(task);
-    }
-  });
+    allActiveTasks.forEach((task) => {
+      if (task.status !== 'agora' && task.status !== 'em_andamento') {
+        tasksByDomain[task.domain].push(task);
+      }
+    });
+
+    return tasksByDomain;
+  }, [allActiveTasks]);
 
   const toggleDomain = (domain: Domain) => {
     setExpandedDomains((prev) =>
@@ -78,13 +83,18 @@ export function Dashboard() {
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
 
-  const displayedTasks = paretoMode
-    ? allActiveTasks
-        .map((task) => ({ task, priority: calculatePriority(task) }))
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, Math.ceil(allActiveTasks.length * 0.2))
-        .map((item) => item.task)
-    : allActiveTasks;
+  const displayedTasks = useMemo(() => {
+    return paretoMode
+      ? allActiveTasks
+          .map((task) => ({ task, priority: calculatePriority(task) }))
+          .sort((a, b) => b.priority - a.priority)
+          .slice(0, Math.ceil(allActiveTasks.length * 0.2))
+          .map((item) => item.task)
+      : allActiveTasks;
+  }, [paretoMode, allActiveTasks]);
+
+  void displayedTasks;
+
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">
