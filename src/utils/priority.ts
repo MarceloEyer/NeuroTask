@@ -1,5 +1,20 @@
 import { Task } from '../types';
 
+const dateCache = new Map<string, number>();
+
+function parseDate(dateStr: string): number {
+  let time = dateCache.get(dateStr);
+  if (time === undefined) {
+    time = new Date(dateStr).getTime();
+    // Prevent memory leaks for unbounded unique date strings
+    if (dateCache.size > 10000) {
+      dateCache.clear();
+    }
+    dateCache.set(dateStr, time);
+  }
+  return time;
+}
+
 export function calculatePriority(task: Task): number {
   let priority = (task.impact * 2) + task.urgency - task.emotionalCost;
 
@@ -9,7 +24,7 @@ export function calculatePriority(task: Task): number {
 
   if (task.deadline) {
     const daysUntilDeadline = Math.ceil(
-      (new Date(task.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      (parseDate(task.deadline) - Date.now()) / (1000 * 60 * 60 * 24)
     );
     if (daysUntilDeadline <= 3 && daysUntilDeadline >= 0) {
       priority += 2;
@@ -32,7 +47,7 @@ export function getTaskIcon(task: Task): string {
 
 export function getDaysUntilDeadline(deadline?: string): number | null {
   if (!deadline) return null;
-  return Math.ceil((new Date(deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  return Math.ceil((parseDate(deadline) - Date.now()) / (1000 * 60 * 60 * 24));
 }
 
 export function shouldBreakDown(task: Task): boolean {
