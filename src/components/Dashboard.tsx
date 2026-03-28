@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Task, Domain } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import {
@@ -15,7 +15,6 @@ import {
 import { TaskCard } from './TaskCard';
 import { EmotionalTaskModal } from './EmotionalTaskModal';
 import { BreakdownModal } from './BreakdownModal';
-import { calculatePriority } from '../utils/priority';
 
 export function Dashboard() {
   const { tasks, getTasksByStatus, moveToStatus, getRecommendedTasks } = useTasks();
@@ -26,8 +25,9 @@ export function Dashboard() {
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
-  const recomendadasTasks = getTasksByStatus('recomendadas');
   const completedTasks = getTasksByStatus('concluida');
+
+  const recommendedTasks = useMemo(() => getRecommendedTasks(), [getRecommendedTasks]);
 
   const allActiveTasks = tasks.filter(
     (t) => t.status !== 'inbox' && t.status !== 'concluida' && t.status !== 'adiada'
@@ -54,7 +54,7 @@ export function Dashboard() {
   };
 
   const handleChooseForMe = () => {
-    const recommended = getRecommendedTasks();
+    const recommended = recommendedTasks;
 
     let agoraCount = agoraTasks.length;
     let emAndamentoCount = emAndamentoTasks.length;
@@ -77,14 +77,6 @@ export function Dashboard() {
 
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
-
-  const displayedTasks = paretoMode
-    ? allActiveTasks
-        .map((task) => ({ task, priority: calculatePriority(task) }))
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, Math.ceil(allActiveTasks.length * 0.2))
-        .map((item) => item.task)
-    : allActiveTasks;
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">
@@ -180,7 +172,7 @@ export function Dashboard() {
             RECOMENDADAS HOJE
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {getRecommendedTasks().slice(0, 5).map((task) => (
+            {recommendedTasks.map((task) => (
               <TaskCard
                 key={task.id}
                 task={task}
