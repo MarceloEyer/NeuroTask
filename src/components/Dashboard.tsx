@@ -15,18 +15,15 @@ import {
 import { TaskCard } from './TaskCard';
 import { EmotionalTaskModal } from './EmotionalTaskModal';
 import { BreakdownModal } from './BreakdownModal';
-import { calculatePriority } from '../utils/priority';
 
 export function Dashboard() {
   const { tasks, getTasksByStatus, moveToStatus, getRecommendedTasks } = useTasks();
-  const [paretoMode, setParetoMode] = useState(false);
   const [expandedDomains, setExpandedDomains] = useState<Domain[]>([]);
   const [emotionalTaskId, setEmotionalTaskId] = useState<string | null>(null);
   const [breakdownTaskId, setBreakdownTaskId] = useState<string | null>(null);
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
-  const recomendadasTasks = getTasksByStatus('recomendadas');
   const completedTasks = getTasksByStatus('concluida');
 
   const allActiveTasks = tasks.filter(
@@ -78,13 +75,7 @@ export function Dashboard() {
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
 
-  const displayedTasks = paretoMode
-    ? allActiveTasks
-        .map((task) => ({ task, priority: calculatePriority(task) }))
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, Math.ceil(allActiveTasks.length * 0.2))
-        .map((item) => item.task)
-    : allActiveTasks;
+
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">
@@ -95,16 +86,6 @@ export function Dashboard() {
         </div>
 
         <div className="flex gap-3">
-          <button
-            onClick={() => setParetoMode(!paretoMode)}
-            className={`px-4 py-2 rounded-md font-medium transition-colors ${
-              paretoMode
-                ? 'bg-slate-700 text-white'
-                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            Pareto 80/20
-          </button>
           <button
             onClick={handleChooseForMe}
             className="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 transition-colors flex items-center gap-2"
