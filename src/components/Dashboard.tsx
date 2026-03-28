@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Task, Domain } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import {
@@ -26,26 +26,31 @@ export function Dashboard() {
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
-  const recomendadasTasks = getTasksByStatus('recomendadas');
   const completedTasks = getTasksByStatus('concluida');
 
-  const allActiveTasks = tasks.filter(
+  // Cache recommended tasks to prevent multiple expensive recalculations
+  const recommendedTasks = useMemo(() => getRecommendedTasks(), [getRecommendedTasks]);
+
+  const allActiveTasks = useMemo(() => tasks.filter(
     (t) => t.status !== 'inbox' && t.status !== 'concluida' && t.status !== 'adiada'
-  );
+  ), [tasks]);
 
-  const domainTasks: Record<Domain, Task[]> = {
-    'Urgente/Agora': [],
-    'DJ & Carreira': [],
-    'Grana': [],
-    'Vida': [],
-    'Incubadora': [],
-  };
+  const domainTasks = useMemo(() => {
+    const dt: Record<Domain, Task[]> = {
+      'Urgente/Agora': [],
+      'DJ & Carreira': [],
+      'Grana': [],
+      'Vida': [],
+      'Incubadora': [],
+    };
 
-  allActiveTasks.forEach((task) => {
-    if (task.status !== 'agora' && task.status !== 'em_andamento') {
-      domainTasks[task.domain].push(task);
-    }
-  });
+    allActiveTasks.forEach((task) => {
+      if (task.status !== 'agora' && task.status !== 'em_andamento') {
+        dt[task.domain].push(task);
+      }
+    });
+    return dt;
+  }, [allActiveTasks]);
 
   const toggleDomain = (domain: Domain) => {
     setExpandedDomains((prev) =>
@@ -54,12 +59,10 @@ export function Dashboard() {
   };
 
   const handleChooseForMe = () => {
-    const recommended = getRecommendedTasks();
-
     let agoraCount = agoraTasks.length;
     let emAndamentoCount = emAndamentoTasks.length;
 
-    recommended.forEach((task) => {
+    recommendedTasks.forEach((task) => {
       if (agoraCount < 2 && task.status !== 'agora' && task.status !== 'em_andamento') {
         moveToStatus(task.id, 'agora');
         agoraCount++;
@@ -78,13 +81,13 @@ export function Dashboard() {
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
 
-  const displayedTasks = paretoMode
+  const displayedTasks = useMemo(() => paretoMode
     ? allActiveTasks
         .map((task) => ({ task, priority: calculatePriority(task) }))
         .sort((a, b) => b.priority - a.priority)
         .slice(0, Math.ceil(allActiveTasks.length * 0.2))
         .map((item) => item.task)
-    : allActiveTasks;
+    : allActiveTasks, [paretoMode, allActiveTasks]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">
@@ -180,7 +183,7 @@ export function Dashboard() {
             RECOMENDADAS HOJE
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {getRecommendedTasks().slice(0, 5).map((task) => (
+            {recommendedTasks.slice(0, 5).map((task) => (
               <TaskCard
                 key={task.id}
                 task={task}
@@ -197,9 +200,10 @@ export function Dashboard() {
         <section>
           <h2 className="text-lg font-semibold text-slate-800 mb-3">DOMÍNIOS</h2>
           <div className="space-y-3">
+            {/* ONLY RENDER DOMAINS THAT HAVE TASKS */}
             {(Object.keys(domainTasks) as Domain[]).map((domain) => {
-              const tasks = domainTasks[domain];
-              if (tasks.length === 0) return null;
+              const domTasks = paretoMode ? domainTasks[domain].filter(t => displayedTasks.includes(t)) : domainTasks[domain];
+              if (domTasks.length === 0) return null;
 
               const isExpanded = expandedDomains.includes(domain);
 
@@ -210,7 +214,7 @@ export function Dashboard() {
                     className="w-full px-4 py-3 flex items-center justify-between hover:bg-slate-50 transition-colors"
                   >
                     <span className="font-medium text-slate-800">
-                      {domain} ({tasks.length})
+                      {domain} ({domTasks.length})
                     </span>
                     {isExpanded ? (
                       <ChevronUp className="w-5 h-5 text-slate-600" />
@@ -221,7 +225,7 @@ export function Dashboard() {
 
                   {isExpanded && (
                     <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {tasks.map((task) => (
+                      {domTasks.map((task) => (
                         <TaskCard
                           key={task.id}
                           task={task}
