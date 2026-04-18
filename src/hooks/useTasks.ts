@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Task, TaskFormData, Status, ChecklistItem } from '../types';
 import { calculatePriority } from '../utils/priority';
 
@@ -74,24 +74,24 @@ export function useTasks() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
   }, [tasks]);
 
-  const addTask = (formData: TaskFormData) => {
+  const addTask = useCallback((formData: TaskFormData) => {
     const newTask: Task = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       ...formData,
       status: 'inbox',
       checklist: [],
       createdAt: new Date().toISOString(),
     };
     setTasks((prev) => [newTask, ...prev]);
-  };
+  }, []);
 
-  const updateTask = (id: string, updates: Partial<Task>) => {
+  const updateTask = useCallback((id: string, updates: Partial<Task>) => {
     setTasks((prev) =>
       prev.map((task) => (task.id === id ? { ...task, ...updates } : task))
     );
-  };
+  }, []);
 
-  const moveToStatus = (id: string, status: Status) => {
+  const moveToStatus = useCallback((id: string, status: Status) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id === id) {
@@ -103,14 +103,14 @@ export function useTasks() {
         return task;
       })
     );
-  };
+  }, []);
 
-  const addChecklistItem = (taskId: string, text: string) => {
+  const addChecklistItem = useCallback((taskId: string, text: string) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id === taskId) {
           const newItem: ChecklistItem = {
-            id: Date.now().toString(),
+            id: crypto.randomUUID(),
             text,
             completed: false,
           };
@@ -119,9 +119,9 @@ export function useTasks() {
         return task;
       })
     );
-  };
+  }, []);
 
-  const toggleChecklistItem = (taskId: string, itemId: string) => {
+  const toggleChecklistItem = useCallback((taskId: string, itemId: string) => {
     setTasks((prev) =>
       prev.map((task) => {
         if (task.id === taskId) {
@@ -135,13 +135,13 @@ export function useTasks() {
         return task;
       })
     );
-  };
+  }, []);
 
-  const deleteTask = (id: string) => {
+  const deleteTask = useCallback((id: string) => {
     setTasks((prev) => prev.filter((task) => task.id !== id));
-  };
+  }, []);
 
-  const exportData = () => {
+  const exportData = useCallback(() => {
     const dataStr = JSON.stringify(tasks, null, 2);
     const dataBlob = new Blob([dataStr], { type: 'application/json' });
     const url = URL.createObjectURL(dataBlob);
@@ -149,9 +149,9 @@ export function useTasks() {
     link.href = url;
     link.download = `zen-tasks-${new Date().toISOString().split('T')[0]}.json`;
     link.click();
-  };
+  }, [tasks]);
 
-  const importData = (jsonData: string) => {
+  const importData = useCallback((jsonData: string) => {
     try {
       const imported = JSON.parse(jsonData);
       if (Array.isArray(imported)) {
@@ -160,13 +160,13 @@ export function useTasks() {
     } catch (error) {
       console.error('Failed to import data:', error);
     }
-  };
+  }, []);
 
-  const getTasksByStatus = (status: Status) => {
+  const getTasksByStatus = useCallback((status: Status) => {
     return tasks.filter((task) => task.status === status);
-  };
+  }, [tasks]);
 
-  const getRecommendedTasks = () => {
+  const recommendedTasks = useMemo(() => {
     const activeTasks = tasks.filter(
       (task) => task.status !== 'concluida' && task.status !== 'adiada' && task.status !== 'inbox'
     );
@@ -179,7 +179,11 @@ export function useTasks() {
       .sort((a, b) => b.priority - a.priority)
       .slice(0, 5)
       .map((item) => item.task);
-  };
+  }, [tasks]);
+
+  const getRecommendedTasks = useCallback(() => {
+    return recommendedTasks;
+  }, [recommendedTasks]);
 
   return {
     tasks,
