@@ -1,0 +1,23 @@
+From c67b51bd1cffc7d5c907a3c7ddf8742b8eebcc26 Mon Sep 17 00:00:00 2001
+From: Jules <jules@example.com>
+Date: Wed, 24 Apr 2024 19:00:00 +0000
+Subject: [PATCH] 🧹 [code health improvement] Remove unused Trash2 import in BreakdownModal
+
+---
+ src/components/BreakdownModal.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/components/BreakdownModal.tsx b/src/components/BreakdownModal.tsx
+index 220b744..17170a2 100644
+--- a/src/components/BreakdownModal.tsx
++++ b/src/components/BreakdownModal.tsx
+@@ -1,6 +1,6 @@
+ import { useState } from 'react';
+ import { useTasks } from '../hooks/useTasks';
+-import { X, ListChecks, Plus, Trash2 } from 'lucide-react';
++import { X, ListChecks, Plus } from 'lucide-react';
+
+ interface BreakdownModalProps {
+   taskId: string;
+--
+2.34.1
