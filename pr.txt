@@ -1,0 +1,4 @@
+🎯 **What:** Removed the unused `Trash2` import from `src/components/BreakdownModal.tsx`.
+💡 **Why:** This improves maintainability by reducing noise, cleaning up dead code, and resolving a linting error reported by `@typescript-eslint/no-unused-vars`.
+✅ **Verification:** I ran `bun run lint` to verify the specific linting error was resolved, visually inspected the file structure using `cat`, and checked the git diff.
+✨ **Result:** The codebase is cleaner and the explicit code health issue related to `BreakdownModal.tsx:3` is resolved.
