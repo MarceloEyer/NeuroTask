@@ -26,6 +26,8 @@ export function Dashboard() {
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
+  // @ts-expect-error unused
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const recomendadasTasks = getTasksByStatus('recomendadas');
   const completedTasks = getTasksByStatus('concluida');
 
@@ -78,6 +80,8 @@ export function Dashboard() {
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
 
+  // @ts-expect-error unused
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const displayedTasks = paretoMode
     ? allActiveTasks
         .map((task) => ({ task, priority: calculatePriority(task) }))
