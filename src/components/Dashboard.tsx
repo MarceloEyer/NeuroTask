@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import { Task, Domain } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import {
@@ -18,34 +18,36 @@ import { BreakdownModal } from './BreakdownModal';
 import { calculatePriority } from '../utils/priority';
 
 export function Dashboard() {
-  const { tasks, getTasksByStatus, moveToStatus, getRecommendedTasks } = useTasks();
+  const { tasks, moveToStatus, getRecommendedTasks, recommendedTasks, tasksByStatus, deleteTask } = useTasks();
   const [paretoMode, setParetoMode] = useState(false);
   const [expandedDomains, setExpandedDomains] = useState<Domain[]>([]);
   const [emotionalTaskId, setEmotionalTaskId] = useState<string | null>(null);
   const [breakdownTaskId, setBreakdownTaskId] = useState<string | null>(null);
 
-  const agoraTasks = getTasksByStatus('agora');
-  const emAndamentoTasks = getTasksByStatus('em_andamento');
-  const recomendadasTasks = getTasksByStatus('recomendadas');
-  const completedTasks = getTasksByStatus('concluida');
+  const agoraTasks = tasksByStatus.agora;
+  const emAndamentoTasks = tasksByStatus.em_andamento;
+  const completedTasks = tasksByStatus.concluida;
 
-  const allActiveTasks = tasks.filter(
+  const allActiveTasks = useMemo(() => tasks.filter(
     (t) => t.status !== 'inbox' && t.status !== 'concluida' && t.status !== 'adiada'
-  );
+  ), [tasks]);
 
-  const domainTasks: Record<Domain, Task[]> = {
-    'Urgente/Agora': [],
-    'DJ & Carreira': [],
-    'Grana': [],
-    'Vida': [],
-    'Incubadora': [],
-  };
+  const domainTasks = useMemo(() => {
+    const acc: Record<Domain, Task[]> = {
+      'Urgente/Agora': [],
+      'DJ & Carreira': [],
+      'Grana': [],
+      'Vida': [],
+      'Incubadora': [],
+    };
 
-  allActiveTasks.forEach((task) => {
-    if (task.status !== 'agora' && task.status !== 'em_andamento') {
-      domainTasks[task.domain].push(task);
-    }
-  });
+    allActiveTasks.forEach((task) => {
+      if (task.status !== 'agora' && task.status !== 'em_andamento') {
+        acc[task.domain].push(task);
+      }
+    });
+    return acc;
+  }, [allActiveTasks]);
 
   const toggleDomain = (domain: Domain) => {
     setExpandedDomains((prev) =>
@@ -53,7 +55,7 @@ export function Dashboard() {
     );
   };
 
-  const handleChooseForMe = () => {
+  const handleChooseForMe = useCallback(() => {
     const recommended = getRecommendedTasks();
 
     let agoraCount = agoraTasks.length;
@@ -73,18 +75,21 @@ export function Dashboard() {
         emAndamentoCount++;
       }
     });
-  };
+  }, [getRecommendedTasks, agoraTasks.length, emAndamentoTasks.length, moveToStatus]);
 
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
 
-  const displayedTasks = paretoMode
-    ? allActiveTasks
-        .map((task) => ({ task, priority: calculatePriority(task) }))
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, Math.ceil(allActiveTasks.length * 0.2))
-        .map((item) => item.task)
-    : allActiveTasks;
+  const displayedTasks = useMemo(() => {
+    if (!paretoMode) return allActiveTasks;
+
+    const now = Date.now();
+    return allActiveTasks
+      .map((task) => ({ task, priority: calculatePriority(task, now) }))
+      .sort((a, b) => b.priority - a.priority)
+      .slice(0, Math.ceil(allActiveTasks.length * 0.2))
+      .map((item) => item.task);
+  }, [paretoMode, allActiveTasks]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">
@@ -180,7 +185,7 @@ export function Dashboard() {
             RECOMENDADAS HOJE
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {getRecommendedTasks().slice(0, 5).map((task) => (
+            {recommendedTasks.map((task) => (
               <TaskCard
                 key={task.id}
                 task={task}
