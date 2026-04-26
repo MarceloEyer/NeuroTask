@@ -1,8 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Task, TaskFormData, Status, ChecklistItem } from '../types';
 import { calculatePriority } from '../utils/priority';
+import { isValidTaskArray } from '../utils/validation';
 
 const STORAGE_KEY = 'zen-productivity-tasks';
+export const MAX_IMPORT_SIZE = 2 * 1024 * 1024; // 2MB
+export const MAX_TASKS = 1000;
 
 const seedTasks: Task[] = [
   {
@@ -63,9 +66,16 @@ const seedTasks: Task[] = [
 
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored) {
-      return JSON.parse(stored);
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (isValidTaskArray(parsed)) {
+          return parsed.slice(0, MAX_TASKS);
+        }
+      }
+    } catch (error) {
+      console.error('Failed to load tasks from storage:', error);
     }
     return seedTasks;
   });
@@ -153,12 +163,22 @@ export function useTasks() {
 
   const importData = (jsonData: string) => {
     try {
-      const imported = JSON.parse(jsonData);
-      if (Array.isArray(imported)) {
-        setTasks(imported);
+      if (jsonData.length > MAX_IMPORT_SIZE) {
+        alert('O arquivo de importação é muito grande (máximo 2MB).');
+        return;
+      }
+
+      const imported = JSON.parse(jsonData) as unknown;
+      if (isValidTaskArray(imported)) {
+        const validatedTasks = imported.slice(0, MAX_TASKS);
+        setTasks(validatedTasks);
+        alert(`${validatedTasks.length} tarefas importadas com sucesso!`);
+      } else {
+        alert('Formato de arquivo inválido.');
       }
     } catch (error) {
       console.error('Failed to import data:', error);
+      alert('Erro ao importar dados. Verifique se o arquivo JSON é válido.');
     }
   };
 
