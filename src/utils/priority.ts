@@ -1,6 +1,8 @@
 import { Task } from '../types';
 
-export function calculatePriority(task: Task): number {
+const deadlineCache = new Map<string, number>();
+
+export function calculatePriority(task: Task, now: number = Date.now()): number {
   let priority = (task.impact * 2) + task.urgency - task.emotionalCost;
 
   if (task.domain === 'Grana') {
@@ -8,8 +10,14 @@ export function calculatePriority(task: Task): number {
   }
 
   if (task.deadline) {
+    let deadlineTime = deadlineCache.get(task.deadline);
+    if (deadlineTime === undefined) {
+      deadlineTime = new Date(task.deadline).getTime();
+      deadlineCache.set(task.deadline, deadlineTime);
+    }
+
     const daysUntilDeadline = Math.ceil(
-      (new Date(task.deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+      (deadlineTime - now) / (1000 * 60 * 60 * 24)
     );
     if (daysUntilDeadline <= 3 && daysUntilDeadline >= 0) {
       priority += 2;
@@ -30,9 +38,16 @@ export function getTaskIcon(task: Task): string {
   return icons.join(' ');
 }
 
-export function getDaysUntilDeadline(deadline?: string): number | null {
+export function getDaysUntilDeadline(deadline?: string, now: number = Date.now()): number | null {
   if (!deadline) return null;
-  return Math.ceil((new Date(deadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+
+  let deadlineTime = deadlineCache.get(deadline);
+  if (deadlineTime === undefined) {
+    deadlineTime = new Date(deadline).getTime();
+    deadlineCache.set(deadline, deadlineTime);
+  }
+
+  return Math.ceil((deadlineTime - now) / (1000 * 60 * 60 * 24));
 }
 
 export function shouldBreakDown(task: Task): boolean {
