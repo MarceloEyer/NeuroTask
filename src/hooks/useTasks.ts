@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Task, TaskFormData, Status, ChecklistItem } from '../types';
 import { calculatePriority } from '../utils/priority';
+import { TAG_RAPIDO } from '../constants';
 
 const STORAGE_KEY = 'zen-productivity-tasks';
 
@@ -27,7 +28,7 @@ const seedTasks: Task[] = [
     urgency: 3,
     emotionalCost: 1,
     size: 'Pequena',
-    tags: ['RÁPIDO 5min'],
+    tags: [TAG_RAPIDO],
     status: 'inbox',
     checklist: [],
     createdAt: new Date().toISOString(),
@@ -40,7 +41,7 @@ const seedTasks: Task[] = [
     urgency: 2,
     emotionalCost: 1,
     size: 'Pequena',
-    tags: ['RÁPIDO 5min'],
+    tags: [TAG_RAPIDO],
     status: 'inbox',
     checklist: [],
     createdAt: new Date().toISOString(),
