@@ -4,7 +4,9 @@ export type Size = 'Pequena' | 'Média' | 'Grande';
 
 export type Status = 'inbox' | 'agora' | 'em_andamento' | 'recomendadas' | 'concluida' | 'adiada';
 
-export type Tag = 'RÁPIDO 5min' | 'FOCO 1h' | 'EXTERNO';
+import { ALL_TAGS } from './constants';
+
+export type Tag = (typeof ALL_TAGS)[number];
 
 export type EmotionalType = 'Cobrança' | 'Conflito' | 'Conversa difícil' | 'Outro';
 

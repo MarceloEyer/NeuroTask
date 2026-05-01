@@ -1,4 +1,5 @@
 import { Task } from '../types';
+import { TAG_RAPIDO } from '../constants';
 
 export function calculatePriority(task: Task): number {
   let priority = (task.impact * 2) + task.urgency - task.emotionalCost;
@@ -25,7 +26,7 @@ export function getTaskIcon(task: Task): string {
   if (task.impact >= 4) icons.push('💰');
   if (task.urgency >= 4) icons.push('⏰');
   if (task.emotionalCost >= 4) icons.push('🧠');
-  if (task.tags.includes('RÁPIDO 5min')) icons.push('⚡');
+  if (task.tags.includes(TAG_RAPIDO)) icons.push('⚡');
 
   return icons.join(' ');
 }
