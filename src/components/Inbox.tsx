@@ -3,6 +3,8 @@ import { Task, Domain, Size, Tag, EmotionalType } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import { Inbox as InboxIcon, Plus, ArrowRight, Edit2, Trash2 } from 'lucide-react';
 
+const QUICK_TAGS: Tag[] = ['RÁPIDO 5min', 'FOCO 1h', 'EXTERNO'];
+
 export function Inbox() {
   const { getTasksByStatus, addTask, updateTask, moveToStatus, deleteTask } = useTasks();
   const inboxTasks = getTasksByStatus('inbox');
@@ -231,7 +233,7 @@ export function Inbox() {
                   Tags Rápidas
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {(['RÁPIDO 5min', 'FOCO 1h', 'EXTERNO'] as Tag[]).map((tag) => (
+                  {QUICK_TAGS.map((tag) => (
                     <button
                       key={tag}
                       onClick={() => toggleTag(tag)}
