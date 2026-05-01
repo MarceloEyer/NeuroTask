@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Task, TaskFormData, Status, ChecklistItem } from '../types';
 import { calculatePriority } from '../utils/priority';
+import { isValidTaskArray } from '../utils/validation';
 
 const STORAGE_KEY = 'zen-productivity-tasks';
 
@@ -65,7 +66,15 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      try {
+        const parsed = JSON.parse(stored);
+        if (isValidTaskArray(parsed)) {
+          return parsed;
+        }
+        console.warn('Stored tasks are invalid, falling back to seed tasks');
+      } catch (error) {
+        console.error('Failed to parse stored tasks:', error);
+      }
     }
     return seedTasks;
   });
@@ -154,11 +163,15 @@ export function useTasks() {
   const importData = (jsonData: string) => {
     try {
       const imported = JSON.parse(jsonData);
-      if (Array.isArray(imported)) {
+      if (isValidTaskArray(imported)) {
         setTasks(imported);
+        alert('Dados importados com sucesso!');
+      } else {
+        alert('Erro: O arquivo importado contém dados inválidos.');
       }
     } catch (error) {
       console.error('Failed to import data:', error);
+      alert('Erro ao processar o arquivo JSON.');
     }
   };
 
