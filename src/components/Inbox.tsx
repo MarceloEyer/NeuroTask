@@ -156,7 +156,7 @@ export function Inbox() {
                     min="1"
                     max="5"
                     value={formData.impact}
-                    onChange={(e) => setFormData({ ...formData, impact: parseInt(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, impact: parseInt(e.target.value) || 0 })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
@@ -170,7 +170,7 @@ export function Inbox() {
                     min="1"
                     max="5"
                     value={formData.urgency}
-                    onChange={(e) => setFormData({ ...formData, urgency: parseInt(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, urgency: parseInt(e.target.value) || 0 })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
@@ -184,7 +184,7 @@ export function Inbox() {
                     min="1"
                     max="5"
                     value={formData.emotionalCost}
-                    onChange={(e) => setFormData({ ...formData, emotionalCost: parseInt(e.target.value) })}
+                    onChange={(e) => setFormData({ ...formData, emotionalCost: parseInt(e.target.value) || 0 })}
                     className="w-full px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-slate-400"
                   />
                 </div>
