@@ -1,0 +1,3 @@
+🎯 **What:** The testing gap addressed: Test `getMessageTemplate` generation in `src/utils/priority.ts`.
+📊 **Coverage:** Tested scenarios: 'Cobrança', undefined, and other string values.
+✨ **Result:** Improved test coverage and reliability of the codebase.
