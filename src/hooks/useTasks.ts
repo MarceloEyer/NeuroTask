@@ -149,6 +149,7 @@ export function useTasks() {
     link.href = url;
     link.download = `zen-tasks-${new Date().toISOString().split('T')[0]}.json`;
     link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 100);
   };
 
   const importData = (jsonData: string) => {
