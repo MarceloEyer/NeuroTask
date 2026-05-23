@@ -1,0 +1,13 @@
+🧪 Add tests for getDaysUntilDeadline
+
+🎯 **What:**
+Added unit tests for the `getDaysUntilDeadline` function in `src/utils/priority.ts`, which relies on `Date.now()`.
+
+📊 **Coverage:**
+- Mocked `Date.now` globally during the test execution to ensure tests are completely deterministic.
+- Added tests for edge cases: `undefined` and empty string inputs correctly return `null`.
+- Added tests for standard cases: future, past, and strictly present (exactly `0` difference) dates.
+- Verified fractional day logic with `Math.ceil` behavior (rounding up to 1 for partial future days, returning 0 / -0 for partial past days).
+
+✨ **Result:**
+The tests correctly capture all possible date scenarios and boundary logic for the deadline function, making future refactoring of task prioritization and time computations safe.
