@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Task } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import {
@@ -39,7 +40,13 @@ export function TaskCard({
   const needsBreakdown = shouldBreakDown(task);
   const priority = showPriority ? calculatePriority(task) : null;
 
-  const completedItems = task.checklist.filter((item) => item.completed).length;
+  const completedItems = useMemo(() => {
+    let count = 0;
+    for (let i = 0; i < task.checklist.length; i++) {
+      if (task.checklist[i].completed) count++;
+    }
+    return count;
+  }, [task.checklist]);
   const totalItems = task.checklist.length;
   const progress = totalItems > 0 ? (completedItems / totalItems) * 100 : 0;
 
