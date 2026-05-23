@@ -1,0 +1,7 @@
+Title: 🧹 [code health improvement] Remove unused ChevronRight import in TaskCard.tsx
+
+Description:
+* 🎯 **What:** Removed the unused `ChevronRight` import from `lucide-react` in `src/components/TaskCard.tsx`.
+* 💡 **Why:** `ChevronRight` was imported but never utilized anywhere in the component, resulting in a minor code health issue (dead code). Removing it improves code hygiene, prevents linter warnings for unused variables, and aligns with standard cleanliness practices.
+* ✅ **Verification:** Used `grep` to confirm that `ChevronRight` only appeared in the import statement and nowhere else in the file. Removed the import statement and cleaned up empty lines, then verified no occurrences remained. Attempted local lint/typecheck steps (which failed due to isolated test environment dependency issues, but manual verification ensures safety).
+* ✨ **Result:** The codebase is cleaner with an unnecessary import removed, without any risk of affecting functional behavior.
