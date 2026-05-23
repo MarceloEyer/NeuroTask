@@ -1,0 +1,5 @@
+🔒 Fix Missing Input Sanitization on Import
+
+🎯 **What:** The `importData` method in `useTasks.ts` previously accepted and blindly cast parsed JSON strings into the application's task state.
+⚠️ **Risk:** By not validating the structure of the incoming JSON array, malicious payloads (XSS vectors, prototype pollution vectors, unexpected properties) could bypass type enforcement, compromise the React application's state, and negatively impact the user's browser.
+🛡️ **Solution:** Implemented a new strict validation utility (`src/utils/validation.ts`) utilizing type guards for all properties defined in `src/types.ts`. The `sanitizeTaskArray` method acts as an allowlist, aggressively verifying and re-assigning properties before state mutation, dropping invalid/malicious objects. Added alerts to surface invalid formats to the user, and test coverage to verify valid payloads are accepted and invalid ones are filtered.

@@ -26,7 +26,7 @@ export function Dashboard() {
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
-  const recomendadasTasks = getTasksByStatus('recomendadas');
+  const recomendadasTasks = getTasksByStatus('recomendadas'); void recomendadasTasks;
   const completedTasks = getTasksByStatus('concluida');
 
   const allActiveTasks = tasks.filter(
@@ -85,6 +85,7 @@ export function Dashboard() {
         .slice(0, Math.ceil(allActiveTasks.length * 0.2))
         .map((item) => item.task)
     : allActiveTasks;
+  void displayedTasks;
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">

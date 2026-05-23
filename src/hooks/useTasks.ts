@@ -1,3 +1,4 @@
+import { sanitizeTaskArray } from '../utils/validation';
 import { useState, useEffect } from 'react';
 import { Task, TaskFormData, Status, ChecklistItem } from '../types';
 import { calculatePriority } from '../utils/priority';
@@ -155,10 +156,21 @@ export function useTasks() {
     try {
       const imported = JSON.parse(jsonData);
       if (Array.isArray(imported)) {
-        setTasks(imported);
+        // Validation handles sanitization of valid tasks and drops the rest
+        const sanitized = sanitizeTaskArray(imported);
+        if (sanitized.length > 0) {
+           setTasks(sanitized);
+        } else {
+           console.error('No valid tasks found in import data');
+           alert('O arquivo importado não contém tarefas válidas.');
+        }
+      } else {
+         console.error('Imported data is not an array');
+         alert('Formato de arquivo inválido. Era esperado uma lista de tarefas.');
       }
     } catch (error) {
       console.error('Failed to import data:', error);
+      alert('Erro ao importar arquivo. Verifique se é um JSON válido.');
     }
   };
 
