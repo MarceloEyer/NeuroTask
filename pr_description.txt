@@ -1,0 +1,5 @@
+🎯 **What:** Fixed a memory leak in the export functionality where `URL.createObjectURL` was called but never revoked.
+
+⚠️ **Risk:** By never revoking the Object URL, each time a user exported their tasks, a new object reference would be created and held in memory by the browser. If a user exported frequently or left the application open for long periods, this could lead to increased memory usage and potentially degrade browser performance or cause the application to crash over time.
+
+🛡️ **Solution:** Added `setTimeout(() => URL.revokeObjectURL(url), 100);` after `link.click();`. This gives the browser a brief buffer to successfully initiate the download process before cleaning up the URL reference from memory, fixing the leak while keeping functionality intact.
