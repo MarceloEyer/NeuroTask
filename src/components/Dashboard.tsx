@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Task, Domain } from '../types';
 import { useTasks } from '../hooks/useTasks';
 import {
@@ -17,6 +17,10 @@ import { EmotionalTaskModal } from './EmotionalTaskModal';
 import { BreakdownModal } from './BreakdownModal';
 import { calculatePriority } from '../utils/priority';
 
+
+const EXCLUDED_ACTIVE_STATUSES = new Set(['inbox', 'concluida', 'adiada']);
+const EXCLUDED_DOMAIN_STATUSES = new Set(['agora', 'em_andamento']);
+
 export function Dashboard() {
   const { tasks, getTasksByStatus, moveToStatus, getRecommendedTasks } = useTasks();
   const [paretoMode, setParetoMode] = useState(false);
@@ -26,26 +30,33 @@ export function Dashboard() {
 
   const agoraTasks = getTasksByStatus('agora');
   const emAndamentoTasks = getTasksByStatus('em_andamento');
+  // @ts-expect-error unused
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const recomendadasTasks = getTasksByStatus('recomendadas');
   const completedTasks = getTasksByStatus('concluida');
 
-  const allActiveTasks = tasks.filter(
-    (t) => t.status !== 'inbox' && t.status !== 'concluida' && t.status !== 'adiada'
-  );
+  const { allActiveTasks, domainTasks } = useMemo(() => {
+    const active: Task[] = [];
+    const domains: Record<Domain, Task[]> = {
+      'Urgente/Agora': [],
+      'DJ & Carreira': [],
+      'Grana': [],
+      'Vida': [],
+      'Incubadora': [],
+    };
 
-  const domainTasks: Record<Domain, Task[]> = {
-    'Urgente/Agora': [],
-    'DJ & Carreira': [],
-    'Grana': [],
-    'Vida': [],
-    'Incubadora': [],
-  };
-
-  allActiveTasks.forEach((task) => {
-    if (task.status !== 'agora' && task.status !== 'em_andamento') {
-      domainTasks[task.domain].push(task);
+    for (let i = 0; i < tasks.length; i++) {
+      const task = tasks[i];
+      if (!EXCLUDED_ACTIVE_STATUSES.has(task.status)) {
+        active.push(task);
+        if (!EXCLUDED_DOMAIN_STATUSES.has(task.status)) {
+          domains[task.domain].push(task);
+        }
+      }
     }
-  });
+
+    return { allActiveTasks: active, domainTasks: domains };
+  }, [tasks]);
 
   const toggleDomain = (domain: Domain) => {
     setExpandedDomains((prev) =>
@@ -78,13 +89,17 @@ export function Dashboard() {
   const canAddToAgora = agoraTasks.length < 2;
   const canAddToEmAndamento = emAndamentoTasks.length < 1;
 
-  const displayedTasks = paretoMode
-    ? allActiveTasks
-        .map((task) => ({ task, priority: calculatePriority(task) }))
-        .sort((a, b) => b.priority - a.priority)
-        .slice(0, Math.ceil(allActiveTasks.length * 0.2))
-        .map((item) => item.task)
-    : allActiveTasks;
+  // @ts-expect-error unused
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const displayedTasks = useMemo(() => {
+    return paretoMode
+      ? [...allActiveTasks]
+          .map((task) => ({ task, priority: calculatePriority(task) }))
+          .sort((a, b) => b.priority - a.priority)
+          .slice(0, Math.ceil(allActiveTasks.length * 0.2))
+          .map((item) => item.task)
+      : allActiveTasks;
+  }, [allActiveTasks, paretoMode]);
 
   return (
     <div className="max-w-7xl mx-auto p-4 md:p-6">
